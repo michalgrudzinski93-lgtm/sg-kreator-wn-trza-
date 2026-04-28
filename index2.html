@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stacja Grawitacja — Kreator Nowego Obiektu</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--bg2:#fff;--bg3:#eeede9;--border:#e0deda;--border2:#c8c4be;--text:#1a1917;--muted:#7a776f;--accent:#1a6b3c;--accent-l:#e8f4ed;--amber:#b45309;--amber-l:#fef3c7;--red:#b91c1c;--red-l:#fee2e2;--blue:#1d4ed8;--blue-l:#dbeafe;--purple:#6d28d9;--purple-l:#ede9fe;--sans:'Outfit',sans-serif;--mono:'JetBrains Mono',monospace;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;min-height:100vh;}
+.app{display:flex;min-height:100vh;}
+.sidebar{width:256px;background:var(--text);color:#fff;position:fixed;top:0;left:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto;}
+.main{margin-left:256px;flex:1;padding:22px;max-width:940px;}
+.sb-logo{padding:16px 16px 12px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-logo .brand{font-size:.65rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:2px;}
+.sb-logo .project{font-size:.92rem;font-weight:700;}
+.sb-logo .sub{font-size:.63rem;color:rgba(255,255,255,.35);font-family:var(--mono);margin-top:2px;}
+.sb-city{padding:10px 16px;border-bottom:1px solid rgba(255,255,255,.1);}
+.sb-city label{font-size:.6rem;color:rgba(255,255,255,.4);font-family:var(--mono);display:block;margin-bottom:3px;}
+.sb-city input{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:6px;color:#fff;font-family:var(--sans);font-size:.86rem;font-weight:600;padding:6px 10px;width:100%;outline:none;}
+.sb-city input:focus{border-color:rgba(200,240,100,.5);}
+.sb-nav{flex:1;padding:6px 0;}
+.nav-section{padding:.2rem 16px;font-size:.58rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.3);margin-top:8px;}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 16px;cursor:pointer;color:rgba(255,255,255,.6);font-size:.79rem;transition:all .15s;border-left:3px solid transparent;}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff;}
+.nav-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:#c8f064;font-weight:500;}
+.nav-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.page{display:none;} .page.active{display:block;}
+.page-title{font-size:1.3rem;font-weight:700;letter-spacing:-.02em;margin-bottom:3px;}
+.page-sub{font-size:.74rem;color:var(--muted);margin-bottom:16px;}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;overflow:hidden;}
+.card-head{padding:11px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
+.card-title{font-size:.84rem;font-weight:700;flex:1;}
+.card-body{padding:14px 16px;}
+.field{margin-bottom:9px;} .field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:.63rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px;}
+.field input,.field select{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:7px;font-family:var(--sans);font-size:.82rem;background:var(--bg);color:var(--text);outline:none;transition:border-color .15s;}
+.field input:focus,.field select:focus{border-color:var(--accent);background:var(--bg2);}
+.field input::placeholder{color:#bbb;}
+.field-note{font-size:.63rem;color:var(--muted);margin-top:2px;font-family:var(--mono);}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.field-row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;}
+
+/* STREFA */
+.strefa-wrap{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden;}
+.strefa-wrap.disabled{opacity:.5;}
+.strefa-header{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--bg3);}
+.strefa-num{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;flex-shrink:0;}
+.strefa-name-input{flex:1;border:none;background:transparent;font-family:var(--sans);font-size:.86rem;font-weight:600;color:var(--text);outline:none;padding:2px 6px;border-radius:4px;}
+.strefa-name-input:hover{background:rgba(0,0,0,.04);}
+.strefa-name-input:focus{background:var(--bg2);box-shadow:0 0 0 1px var(--border);}
+.strefa-actions{display:flex;gap:5px;align-items:center;}
+.btn-icon{width:24px;height:24px;border-radius:5px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .15s;flex-shrink:0;}
+.btn-on{background:var(--accent);color:#fff;}
+.btn-off{background:var(--border);color:var(--muted);}
+.btn-del{background:var(--red-l);color:var(--red);}
+.btn-del:hover{background:var(--red);color:#fff;}
+.waw-badge{font-size:.58rem;font-family:var(--mono);padding:2px 5px;border-radius:4px;background:var(--blue-l);color:var(--blue);white-space:nowrap;}
+.strefa-fields{padding:12px 14px;border-top:1px solid var(--border);}
+
+/* DRZWI */
+.drzwi-section{margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);}
+.drzwi-title{font-size:.63rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.drzwi-row{display:grid;grid-template-columns:60px 1fr 1fr 1fr 28px;gap:6px;align-items:end;margin-bottom:6px;}
+.drzwi-row .field{margin-bottom:0;}
+.btn-add-drzwi{background:none;border:1.5px dashed var(--accent);color:var(--accent);border-radius:6px;padding:4px 10px;font-size:.72rem;cursor:pointer;font-family:var(--sans);}
+.btn-add-drzwi:hover{background:var(--accent-l);}
+.btn-del-drzwi{width:24px;height:32px;background:var(--red-l);color:var(--red);border:none;border-radius:5px;cursor:pointer;font-size:.75rem;align-self:end;}
+.btn-del-drzwi:hover{background:var(--red);color:#fff;}
+.drzwi-info{font-size:.65rem;color:var(--muted);font-family:var(--mono);margin-top:6px;background:var(--bg3);padding:5px 8px;border-radius:5px;}
+
+/* MATERIALY */
+.mat-options{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;}
+.mat-pill{border:1.5px solid var(--border);border-radius:16px;padding:3px 9px;cursor:pointer;font-size:.68rem;font-family:var(--mono);transition:all .15s;display:flex;align-items:center;gap:4px;}
+.mat-pill:hover{border-color:var(--border2);}
+.mat-pill.sel{border-color:var(--accent);background:var(--accent-l);color:var(--accent);font-weight:600;}
+.mat-swatch{width:9px;height:9px;border-radius:2px;flex-shrink:0;}
+.mat-custom{border:1.5px dashed var(--amber);border-radius:16px;padding:3px 9px;font-size:.68rem;font-family:var(--mono);color:var(--amber);background:var(--amber-l);outline:none;width:85px;}
+
+/* RESULTS */
+.table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:12px;}
+.rtable{width:100%;border-collapse:collapse;font-size:.78rem;}
+.rtable th{text-align:left;padding:7px 10px;font-size:.6rem;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);background:var(--bg3);border-bottom:1px solid var(--border);}
+.rtable th.r{text-align:right;}
+.rtable td{padding:7px 10px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.rtable tr:last-child td{border-bottom:none;}
+.rtable tr:hover td{background:var(--bg3);}
+.rtable td.code{color:var(--accent);font-weight:700;font-family:var(--mono);}
+.rtable td.r{text-align:right;font-weight:700;color:var(--accent);font-family:var(--mono);}
+.rtable tr.total td{background:var(--accent-l);font-weight:700;color:var(--accent);}
+.rtable tr.section td{background:var(--bg3);font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);}
+
+/* COMPARE */
+.cmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.cmp-card{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;}
+.cmp-card.waw{border-color:var(--blue);}
+.cmp-card.new{border-color:var(--accent);}
+.cc-lbl{font-size:.6rem;color:var(--muted);font-family:var(--mono);margin-bottom:3px;}
+.cc-val{font-size:1.1rem;font-weight:700;}
+
+.btn{padding:8px 16px;border-radius:8px;font-family:var(--sans);font-size:.82rem;font-weight:600;cursor:pointer;border:none;transition:all .15s;display:inline-flex;align-items:center;gap:6px;}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#155c34;}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border);}
+.btn-add-strefa{background:var(--bg2);color:var(--accent);border:2px dashed var(--accent);border-radius:10px;padding:10px 16px;width:100%;justify-content:center;font-size:.84rem;margin-top:4px;cursor:pointer;font-family:var(--sans);font-weight:600;display:flex;align-items:center;gap:6px;transition:all .15s;}
+.btn-add-strefa:hover{background:var(--accent-l);}
+.btn-row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;}
+.info-box{background:var(--blue-l);border-radius:8px;padding:8px 12px;font-size:.74rem;color:var(--blue);margin-bottom:12px;}
+.warn-box{background:var(--amber-l);border-radius:8px;padding:8px 12px;font-size:.74rem;color:var(--amber);margin-bottom:10px;}
+.sec-title{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;margin-top:14px;padding-bottom:4px;border-bottom:1px solid var(--border);}
+.sec-title:first-child{margin-top:0;}
+@media(max-width:700px){.sidebar{display:none;}.main{margin-left:0;}.drzwi-row{grid-template-columns:1fr 1fr;}.cmp-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="brand">Stacja Grawitacja</div>
+    <div class="project">Kreator Nowego Obiektu</div>
+    <div class="sub">na bazie Warszawa 2026</div>
+  </div>
+  <div class="sb-city">
+    <label>Miasto / nazwa obiektu</label>
+    <input type="text" id="city-sb" placeholder="np. Poznań" oninput="setCity(this.value)">
+  </div>
+  <nav class="sb-nav">
+    <div class="nav-section">Konfiguracja</div>
+    <div class="nav-item active" onclick="showPage('strefy',this)"><div class="nav-dot" style="background:#60a5fa;"></div>Strefy, wymiary i drzwi</div>
+    <div class="nav-item" onclick="showPage('materialy',this)"><div class="nav-dot" style="background:#a78bfa;"></div>Materiały i kolory</div>
+    <div class="nav-item" onclick="showPage('wynik',this)"><div class="nav-dot" style="background:#f59e0b;"></div>Zestawienie</div>
+    <div class="nav-section">Odniesienie</div>
+    <div class="nav-item" onclick="showPage('warszawa',this)"><div class="nav-dot" style="background:#f87171;"></div>Warszawa — dane</div>
+  </nav>
+</aside>
+
+<main class="main">
+
+<!-- STREFY -->
+<div class="page active" id="page-strefy">
+  <div class="page-title">Strefy — <span class="city-lbl">nowy obiekt</span></div>
+  <div class="page-sub">Edytuj nazwy, wpisz wymiary i dodaj drzwi per strefa. Puste pole sufitu = brak sufitu.</div>
+  <div class="info-box">✏️ Kliknij nazwę strefy żeby edytować · ✓/○ włącz/wyłącz · ✕ usuń · Drzwi: podaj ilość, szerokość i wysokość każdego rodzaju</div>
+  <div id="strefy-list"></div>
+  <button class="btn-add-strefa" onclick="addStrefa()">+ Dodaj nową strefę</button>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="showPage('materialy',document.querySelectorAll('.nav-item')[1])">Dalej → Materiały</button>
+  </div>
+</div>
+
+<!-- MATERIALY -->
+<div class="page" id="page-materialy">
+  <div class="page-title">Materiały — <span class="city-lbl">nowy obiekt</span></div>
+  <div class="page-sub">Wybierz materiały per strefa. Kliknij pill lub wpisz własny kod CN.</div>
+  <div id="materialy-list"></div>
+
+  <!-- LEGENDA PROFILI -->
+  <div class="card" style="margin-top:16px;">
+    <div class="card-head"><div class="card-title">📐 Legenda profili aluminiowych</div></div>
+    <div class="card-body" id="profile-legenda"></div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-secondary" onclick="showPage('strefy',document.querySelectorAll('.nav-item')[0])">← Wróć</button>
+    <button class="btn btn-primary" onclick="calculate();showPage('wynik',document.querySelectorAll('.nav-item')[2])">Oblicz → Zestawienie</button>
+  </div>
+</div>
+
+<!-- WYNIK -->
+<div class="page" id="page-wynik">
+  <div class="page-title">Zestawienie — <span class="city-lbl">nowy obiekt</span></div>
+  <div class="page-sub">Płyty WPC i profile aluminiowe z uwzględnieniem drzwi i pasów nad nimi (+20% naddatek)</div>
+  <div id="wynik-content"><div class="warn-box">Wypełnij wymiary i kliknij "Oblicz".</div></div>
+</div>
+
+<!-- WARSZAWA -->
+<div class="page" id="page-warszawa">
+  <div class="page-title">Warszawa — dane referencyjne</div>
+  <div class="page-sub">Finalne zamówienie CN · kwiecień 2026</div>
+  <div class="sec-title">Wymiary stref</div>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Strefa</th><th>MB brutto</th><th>MB netto</th><th>Wys.</th><th>Sufit</th><th>Uwagi</th></tr></thead>
+    <tbody>
+      <tr><td class="code">S1 Recepcja</td><td>34</td><td>34</td><td>2,96m</td><td>Armstrong 46m²+obniżony 24m²</td><td>Cokoł 15cm</td></tr>
+      <tr><td class="code">S2 Korytarz</td><td>30</td><td>30</td><td>2,96/2,68m</td><td>Armstrong 14,96m²+obniżony 10,3m²</td><td>Cokoł 15cm</td></tr>
+      <tr><td class="code">S3 Przejście</td><td>22</td><td>22</td><td>2,65m</td><td>15m² · 712</td><td>Bez cokołu</td></tr>
+      <tr><td class="code">S4 Salki</td><td>~70</td><td>60</td><td>2,60m</td><td>120m² · 715</td><td>5 salek</td></tr>
+      <tr><td class="code">S5 Zew. salek</td><td>49</td><td>40</td><td>2,74m</td><td>100m² · 712</td><td>9mb otwory</td></tr>
+      <tr><td class="code">S6 Antresola</td><td>~62,5</td><td>~62,5</td><td>3,03m</td><td>20m² · 712</td><td>2 podstrefy+lustro</td></tr>
+    </tbody>
+  </table></div>
+  <div class="sec-title">Zamówienie CN — 527 płyt</div>
+  <div class="table-wrap"><table class="rtable">
+    <thead><tr><th>Kod</th><th>Format mm</th><th class="r">Szt.</th><th>Zastosowanie</th></tr></thead>
+    <tbody>
+      <tr><td class="code">81032</td><td>1100×2800</td><td class="r">35</td><td>Dół ścian S1 S2 S3</td></tr>
+      <tr><td class="code">81032</td><td>1100×2200</td><td class="r">26</td><td>Góra antresola B (+30%)</td></tr>
+      <tr><td class="code">31012</td><td>1100×2100</td><td class="r">96</td><td>Góra ścian S1 S2 S3</td></tr>
+      <tr><td class="code">712</td><td>1100×2800</td><td class="r">79</td><td>Sufity S1 S2 S3 S5 S6</td></tr>
+      <tr><td class="code">905</td><td>1100×2800</td><td class="r">15</td><td>Sufit obniżony S1 S2</td></tr>
+      <tr><td class="code">6016</td><td>1100×2600</td><td class="r">66</td><td>Ściany salki S4</td></tr>
+      <tr><td class="code">715</td><td>1100×2800</td><td class="r">47</td><td>Sufit salki S4</td></tr>
+      <tr><td class="code">710</td><td>1100×2800</td><td class="r">70</td><td>Narożniki S4 · ściany S5-B S6</td></tr>
+      <tr><td class="code">311</td><td>1100×2800</td><td class="r">10</td><td>Dół antresola A</td></tr>
+      <tr><td class="code">3063</td><td>1100×2200</td><td class="r">30</td><td>Góra antresola A (+30%)</td></tr>
+      <tr><td class="code">31063</td><td>1100×2800</td><td class="r">25</td><td>Dół S5+antresola B</td></tr>
+      <tr><td class="code">733</td><td>1100×2100</td><td class="r">28</td><td>Góra S5-A</td></tr>
+      <tr class="total"><td colspan="2">ŁĄCZNIE</td><td class="r">527</td><td>+ 694 profili</td></tr>
+    </tbody>
+  </table></div>
+</div>
+
+</main>
+</div>
+
+<script>
+// ============================================================
+// DANE MATERIAŁÓW
+// ============================================================
+const MAT = {
+  '81032': {bg:'#d4a96a', label:'Wood Grain — jasny dąb', desc:'Wzór drewna, ciepły dąb. Ściany dół S1 S2 S3.'},
+  '31012': {bg:'#e8e4dc', label:'Solid Color — greige', desc:'Jednolity beżowo-szary. Ściany góra S1 S2 S3.'},
+  '712':   {bg:'linear-gradient(160deg,#2a2a2a,#484848)', label:'Metal Mirror — lustro grafit', desc:'Metaliczne lustro w ciemnym graficie. Sufity Armstrong i zewnętrzne.'},
+  '905':   {bg:'linear-gradient(160deg,#60d0f0,#c060f0,#60f0c0)', label:'Holographic Aurora', desc:'Efekt tęczy, błękit-fiolet-zieleń. Sufity obniżone recepcja i korytarz.'},
+  '715':   {bg:'linear-gradient(160deg,#70c8f0,#a060e0,#60e0c0)', label:'Holographic Blue', desc:'Holograficzny błękit. Sufit salki urodzinowe.'},
+  '710':   {bg:'linear-gradient(160deg,#c8d4e0,#b0c0d0)', label:'Mirror — czyste lustro', desc:'Czyste, jasne lustro. Narożniki salek, ściany biura antresoli.'},
+  '6016':  {bg:'#d8d0c4', label:'Cloth Pattern — len', desc:'Faktura tkaniny, kolor lnu. Ściany salki urodzinowe cała wysokość.'},
+  '3060':  {bg:'#f0f0ee', label:'Solid — biały połysk', desc:'Gładki biały połysk. Opcja sufitu salek.'},
+  '3063':  {bg:'#2d6b4a', label:'Solid — butelkowa zieleń', desc:'Głęboka zieleń, mat. Ściany góra antresola strefa A.'},
+  '311':   {bg:'#a89880', label:'Metal Series+ — taupe/liście', desc:'Metaliczny taupe z fakturą liści. Ściany dół antresola strefa A.'},
+  '31063': {bg:'#b8b4b0', label:'Common Metal — srebrny', desc:'Gładki srebrno-szary metal. Ściany dół S5 i antresola B.'},
+  '733':   {bg:'#c8c0b0', label:'Metal Series+ — champagne', desc:'Metaliczny szampan/złoto. Ściany góra S5 przy salkach.'},
+};
+
+const PROFILE_LEGENDA = [
+  {kod:'8405', color:'#1a1a1a', label:'8405 — Listwa montażowa V-shape',
+   desc:'Główna listwa montażowa. Idzie między każdą płytą pionowo (co 1,10 m), poziomo na łączeniu płyt (h=2,80 m) oraz jako siatka na sufitach WPC. Najczęściej używana.'},
+  {kod:'G96',  color:'#222', label:'G96 — Listwa przypodłogowa / podziału',
+   desc:'Listwa wykończeniowa. Przy podłodze (startowa) oraz na podziale kolorów na h=90 cm. Zakrywa dolną krawędź płyty.'},
+  {kod:'104-A',color:'#333', label:'104-A — Listwa przy cokole kafelkowym',
+   desc:'Specjalna listwa przy cokole kafelkowym. Tylko tam gdzie jest cokoł (recepcja, korytarz). Zastępuje G96 przy podłodze.'},
+  {kod:'8402', color:'#444', label:'8402 — Listwa narożna przy suficie',
+   desc:'Listwa wykończeniowa góra ściany. Tylko tam gdzie ściana WPC spotyka sufit WPC. Zakrywa górną krawędź płyty przy suficie.'},
+];
+
+// ============================================================
+// STATE
+// ============================================================
+let nextId = 7;
+let strefy = [
+  {id:1,name:'Recepcja / Hall wejściowy',active:true,color:'var(--amber-l)',tc:'var(--amber)',
+   typ:'recepcja',mb:34,h:2.96,cokol:15,sufitArm:46,sufitObn:24,
+   drzwi:[],
+   matDol:'81032',matGora:'31012',matSufit:'712',matSufit2:'905'},
+  {id:2,name:'Korytarz do szatni',active:true,color:'var(--blue-l)',tc:'var(--blue)',
+   typ:'korytarz',mb:30,h:2.96,cokol:15,sufitArm:14.96,sufitObn:10.3,
+   drzwi:[],
+   matDol:'81032',matGora:'31012',matSufit:'712',matSufit2:'905'},
+  {id:3,name:'Przejście przed salkami',active:true,color:'var(--purple-l)',tc:'var(--purple)',
+   typ:'przejscie',mb:22,h:2.65,cokol:0,sufit:15,
+   drzwi:[],
+   matDol:'81032',matGora:'31012',matSufit:'712'},
+  {id:4,name:'Salki urodzinowe (5 szt.)',active:true,color:'var(--accent-l)',tc:'var(--accent)',
+   typ:'salki',mb:60,h:2.60,sufit:120,naroz:6,
+   drzwi:[],
+   matSciany:'6016',matSufit:'715',matNaroz:'710'},
+  {id:5,name:'Ściana zewnętrzna salek',active:true,color:'var(--red-l)',tc:'var(--red)',
+   typ:'zewnetrzna',mb:49,mbOtwory:9,h:2.74,sufit:100,mbA:25,
+   drzwi:[],
+   matDol:'31063',matGoraA:'733',matGoraB:'710',matSufit:'712'},
+  {id:6,name:'Antresola / restauracja',active:true,color:'var(--accent-l)',tc:'var(--accent)',
+   typ:'antresola',mbA:25,mbB:22,h:3.03,mbLustro:15.5,sufit:20,narozLustro:2,
+   drzwi:[],
+   matAGora:'3063',matADol:'311',matBGora:'81032',matBDol:'31063',matLustro:'710',matSufit:'712'},
+];
+
+function setCity(v){
+  document.getElementById('city-sb').value=v;
+  document.querySelectorAll('.city-lbl').forEach(el=>el.textContent=v||'nowy obiekt');
+}
+
+function showPage(name,navEl){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  if(navEl) navEl.classList.add('active');
+  window.scrollTo(0,0);
+}
+
+// ============================================================
+// DRZWI HELPERS
+// ============================================================
+function addDrzwi(sId){
+  const s = strefy.find(x=>x.id===sId);
+  if(!s) return;
+  s.drzwi = s.drzwi||[];
+  s.drzwi.push({ilosc:1,szer:90,wys:210});
+  renderStrefy();
+}
+
+function delDrzwi(sId,idx){
+  const s=strefy.find(x=>x.id===sId);
+  if(!s) return;
+  s.drzwi.splice(idx,1);
+  renderStrefy();
+}
+
+function updateDrzwi(sId,idx,key,val){
+  const s=strefy.find(x=>x.id===sId);
+  if(!s||!s.drzwi[idx]) return;
+  s.drzwi[idx][key]=+val;
+  // update info
+  renderDrzwiInfo(sId);
+}
+
+function renderDrzwiInfo(sId){
+  const s=strefy.find(x=>x.id===sId);
+  if(!s) return;
+  const infoEl=document.getElementById('drzwi-info-'+sId);
+  if(!infoEl) return;
+  const {mbOtw,mbNet,pasMB} = calcDrzwiStats(s);
+  infoEl.innerHTML = `MB otworów: <b>${mbOtw.toFixed(2)} m</b> · MB netto ścian: <b>${mbNet.toFixed(2)} m</b>${pasMB>0?' · Pas WPC nad drzwiami: <b>'+pasMB.toFixed(2)+' m²</b>':''}`;
+}
+
+function calcDrzwiStats(s){
+  const drzwi=s.drzwi||[];
+  let mbOtw=0, pasMB=0;
+  const hSciany = s.h||0;
+  drzwi.forEach(d=>{
+    const szer=(+d.szer||0)/100; // cm -> m
+    const wys=(+d.wys||0)/100;  // cm -> m
+    const ilosc=+d.ilosc||1;
+    mbOtw += szer*ilosc;
+    // Pas nad drzwiami tylko jeśli drzwi < H ściany
+    if(hSciany>0 && wys<hSciany){
+      pasMB += szer*(hSciany-wys)*ilosc;
+    }
+  });
+  const mbBrutto = s.mb||s.mbA||0;
+  const mbNet = Math.max(0, mbBrutto - mbOtw);
+  return {mbOtw,mbNet,pasMB};
+}
+
+// ============================================================
+// RENDER STREFY
+// ============================================================
+function renderStrefy(){
+  const el=document.getElementById('strefy-list');
+  el.innerHTML='';
+  strefy.forEach((s,idx)=>{
+    const wrap=document.createElement('div');
+    wrap.className='strefa-wrap'+(s.active?'':' disabled');
+
+    // HEADER
+    const hdr=document.createElement('div');
+    hdr.className='strefa-header';
+    const num=document.createElement('div');
+    num.className='strefa-num';
+    num.style.background=s.color; num.style.color=s.tc;
+    num.textContent=idx+1;
+    const ni=document.createElement('input');
+    ni.className='strefa-name-input'; ni.value=s.name;
+    ni.oninput=e=>{s.name=e.target.value;renderMaterialy();};
+    const acts=document.createElement('div');
+    acts.className='strefa-actions';
+    if(s.id<=6){const b=document.createElement('span');b.className='waw-badge';b.textContent='WAW';acts.appendChild(b);}
+    const tog=document.createElement('button');
+    tog.className='btn-icon '+(s.active?'btn-on':'btn-off');
+    tog.textContent=s.active?'✓':'○';
+    tog.onclick=()=>{s.active=!s.active;renderStrefy();renderMaterialy();};
+    const del=document.createElement('button');
+    del.className='btn-icon btn-del'; del.textContent='✕';
+    del.onclick=()=>{if(confirm(`Usunąć "${s.name}"?`)){strefy.splice(idx,1);renderStrefy();renderMaterialy();}};
+    acts.appendChild(tog); acts.appendChild(del);
+    hdr.appendChild(num); hdr.appendChild(ni); hdr.appendChild(acts);
+    wrap.appendChild(hdr);
+
+    if(s.active){
+      const fields=document.createElement('div');
+      fields.className='strefa-fields';
+      fields.innerHTML=buildFields(s,idx);
+      wrap.appendChild(fields);
+    }
+    el.appendChild(wrap);
+  });
+}
+
+function buildFields(s,idx){
+  let html='';
+
+  // WYMIARY
+  if(s.typ==='recepcja'||s.typ==='korytarz'){
+    html+=`<div class="field-row3">
+      <div class="field"><label>MB ścian brutto</label><input type="number" step="0.5" value="${s.mb||''}" placeholder="mb" oninput="strefy[${idx}].mb=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: ${s.id===1?34:30} mb</div></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: ${s.id===1?'2,96':'2,96/2,68'} m</div></div>
+      <div class="field"><label>Cokoł (cm, 0=brak)</label><input type="number" step="1" value="${s.cokol||0}" placeholder="0" oninput="strefy[${idx}].cokol=+this.value"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Sufit Armstrong m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="0.5" value="${s.sufitArm||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufitArm=this.value?+this.value:null"><div class="field-note">WAW: ${s.id===1?46:14.96} m²</div></div>
+      <div class="field"><label>Sufit obniżony m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="0.5" value="${s.sufitObn||''}" placeholder="brak sufitu obniżonego" oninput="strefy[${idx}].sufitObn=this.value?+this.value:null"><div class="field-note">WAW: ${s.id===1?24:10.3} m²</div></div>
+    </div>`;
+  } else if(s.typ==='przejscie'){
+    html+=`<div class="field-row3">
+      <div class="field"><label>MB ścian brutto</label><input type="number" step="0.5" value="${s.mb||''}" placeholder="mb" oninput="strefy[${idx}].mb=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 22 mb</div></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 2,65 m</div></div>
+      <div class="field"><label>Sufit m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="0.5" value="${s.sufit||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufit=this.value?+this.value:null"><div class="field-note">WAW: 15 m²</div></div>
+    </div>`;
+  } else if(s.typ==='salki'){
+    html+=`<div class="field-row4">
+      <div class="field"><label>MB ścian brutto</label><input type="number" step="0.5" value="${s.mb||''}" placeholder="mb" oninput="strefy[${idx}].mb=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 60 mb netto</div></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 2,60 m</div></div>
+      <div class="field"><label>Sufit m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="1" value="${s.sufit||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufit=this.value?+this.value:null"><div class="field-note">WAW: 120 m²</div></div>
+      <div class="field"><label>Narożniki+słupy szt.</label><input type="number" step="1" value="${s.naroz||''}" placeholder="szt." oninput="strefy[${idx}].naroz=+this.value"><div class="field-note">WAW: 6 szt.</div></div>
+    </div>`;
+  } else if(s.typ==='zewnetrzna'){
+    html+=`<div class="field-row4">
+      <div class="field"><label>MB ścian brutto</label><input type="number" step="0.5" value="${s.mb||''}" placeholder="mb" oninput="strefy[${idx}].mb=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 49 mb</div></div>
+      <div class="field"><label>MB otworów (drzwi)</label><input type="number" step="0.5" value="${s.mbOtwory||''}" placeholder="mb" oninput="strefy[${idx}].mbOtwory=+this.value"><div class="field-note">WAW: 9 mb</div></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value;renderDrzwiInfo(${s.id})"><div class="field-note">WAW: 2,74 m</div></div>
+      <div class="field"><label>MB podstrefa A</label><input type="number" step="0.5" value="${s.mbA||''}" placeholder="mb" oninput="strefy[${idx}].mbA=+this.value"><div class="field-note">WAW: 25 mb netto</div></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Sufit m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="1" value="${s.sufit||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufit=this.value?+this.value:null"><div class="field-note">WAW: 100 m²</div></div>
+    </div>`;
+  } else if(s.typ==='antresola'){
+    html+=`<div class="field-row3">
+      <div class="field"><label>MB strefa A (biuro+przejście)</label><input type="number" step="0.5" value="${s.mbA||''}" placeholder="mb" oninput="strefy[${idx}].mbA=+this.value"><div class="field-note">WAW: 25 mb</div></div>
+      <div class="field"><label>MB strefa B (bistro)</label><input type="number" step="0.5" value="${s.mbB||''}" placeholder="mb" oninput="strefy[${idx}].mbB=+this.value"><div class="field-note">WAW: 22 mb</div></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value"><div class="field-note">WAW: 3,03 m</div></div>
+    </div>
+    <div class="field-row3">
+      <div class="field"><label>MB ścian lustrowych 710</label><input type="number" step="0.5" value="${s.mbLustro||''}" placeholder="mb" oninput="strefy[${idx}].mbLustro=+this.value"><div class="field-note">WAW: 15,5 mb</div></div>
+      <div class="field"><label>Sufit m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="1" value="${s.sufit||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufit=this.value?+this.value:null"><div class="field-note">WAW: 20 m²</div></div>
+      <div class="field"><label>Narożniki lustrowe szt.</label><input type="number" step="1" value="${s.narozLustro||2}" oninput="strefy[${idx}].narozLustro=+this.value"><div class="field-note">WAW: 2 szt.</div></div>
+    </div>`;
+  } else {
+    // CUSTOM
+    html+=`<div class="field-row3">
+      <div class="field"><label>MB ścian brutto</label><input type="number" step="0.5" value="${s.mb||''}" placeholder="mb" oninput="strefy[${idx}].mb=+this.value;renderDrzwiInfo(${s.id})"></div>
+      <div class="field"><label>Wysokość (m)</label><input type="number" step="0.01" value="${s.h||''}" placeholder="m" oninput="strefy[${idx}].h=+this.value;renderDrzwiInfo(${s.id})"></div>
+      <div class="field"><label>Cokoł (cm, 0=brak)</label><input type="number" step="1" value="${s.cokol||0}" oninput="strefy[${idx}].cokol=+this.value"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Sufit m² <small style="font-weight:400;color:var(--muted);">(puste=brak)</small></label><input type="number" step="0.5" value="${s.sufit||''}" placeholder="brak sufitu" oninput="strefy[${idx}].sufit=this.value?+this.value:null"></div>
+      <div class="field"><label>Podział 90 cm?</label><select onchange="strefy[${idx}].podz90=this.value==='tak'"><option value="tak" ${s.podz90!==false?'selected':''}>Tak — dół i góra</option><option value="nie" ${s.podz90===false?'selected':''}>Nie — jeden materiał</option></select></div>
+    </div>`;
+  }
+
+  // DRZWI SECTION
+  const drzwi = s.drzwi||[];
+  html+=`<div class="drzwi-section">
+    <div class="drzwi-title">
+      <span>🚪 Drzwi w tej strefie</span>
+      <button class="btn-add-drzwi" onclick="addDrzwi(${s.id})">+ Dodaj rodzaj drzwi</button>
+    </div>`;
+
+  if(drzwi.length===0){
+    html+=`<div style="font-size:.72rem;color:var(--muted);font-family:var(--mono);">Brak drzwi — MB brutto = MB netto</div>`;
+  } else {
+    html+=`<div style="display:grid;grid-template-columns:55px 1fr 1fr 1fr 28px;gap:6px;margin-bottom:4px;">
+      <div style="font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Ilość</div>
+      <div style="font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Szerokość (cm)</div>
+      <div style="font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Wysokość (cm)</div>
+      <div style="font-size:.6rem;color:var(--muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;">Pas WPC nad drzwiami</div>
+      <div></div>
+    </div>`;
+    drzwi.forEach((d,di)=>{
+      const hSciany=s.h||0;
+      const wys=(+d.wys||0)/100;
+      const szer=(+d.szer||0)/100;
+      const hasPas=hSciany>0&&wys>0&&wys<hSciany;
+      const pasH=(hSciany-wys).toFixed(2);
+      const pasInfo=hasPas?`${pasH} m wys. × ${(szer*100).toFixed(0)} cm szer.`:(wys>=hSciany?'Brak — drzwi do sufitu':'—');
+      html+=`<div style="display:grid;grid-template-columns:55px 1fr 1fr 1fr 28px;gap:6px;margin-bottom:5px;align-items:center;">
+        <input type="number" min="1" step="1" value="${d.ilosc||1}" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;background:var(--bg);width:100%;" oninput="strefy[${strefy.indexOf(s)}].drzwi[${di}].ilosc=+this.value;renderDrzwiInfo(${s.id})">
+        <input type="number" min="1" step="1" value="${d.szer||90}" placeholder="np. 90" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;background:var(--bg);width:100%;" oninput="strefy[${strefy.indexOf(s)}].drzwi[${di}].szer=+this.value;renderDrzwiInfo(${s.id})">
+        <input type="number" min="1" step="1" value="${d.wys||210}" placeholder="np. 210" style="padding:6px 8px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;background:var(--bg);width:100%;" oninput="strefy[${strefy.indexOf(s)}].drzwi[${di}].wys=+this.value;renderDrzwiInfo(${s.id})">
+        <div style="font-size:.68rem;font-family:var(--mono);color:${hasPas?'var(--accent)':'var(--muted)'};">${pasInfo}</div>
+        <button class="btn-del-drzwi" onclick="delDrzwi(${s.id},${di})">✕</button>
+      </div>`;
+    });
+  }
+
+  html+=`<div class="drzwi-info" id="drzwi-info-${s.id}">`;
+  const {mbOtw,mbNet,pasMB}=calcDrzwiStats(s);
+  if(drzwi.length>0){
+    html+=`MB otworów: <b>${mbOtw.toFixed(2)} m</b> · MB netto ścian: <b>${mbNet.toFixed(2)} m</b>${pasMB>0?' · Pas WPC nad drzwiami: <b>'+pasMB.toFixed(2)+' m²</b>':''}`;
+  } else {
+    html+=`Brak drzwi — MB brutto = MB netto`;
+  }
+  html+=`</div></div>`;
+
+  return html;
+}
+
+function addStrefa(){
+  const colors=['var(--blue-l)','var(--purple-l)','var(--amber-l)','var(--red-l)'];
+  const tcs=['var(--blue)','var(--purple)','var(--amber)','var(--red)'];
+  const pick=nextId%colors.length;
+  strefy.push({id:nextId++,name:'Nowa strefa',active:true,color:colors[pick],tc:tcs[pick],
+    typ:'custom',mb:null,h:null,cokol:0,sufit:null,drzwi:[],podz90:true,
+    matDol:'81032',matGora:'31012',matSufit:'712'});
+  renderStrefy();renderMaterialy();
+  setTimeout(()=>document.getElementById('strefy-list').lastChild?.scrollIntoView({behavior:'smooth'}),50);
+}
+
+// ============================================================
+// RENDER MATERIALY
+// ============================================================
+function renderMaterialy(){
+  const el=document.getElementById('materialy-list');
+  el.innerHTML='';
+  strefy.filter(s=>s.active).forEach((s,idx)=>{
+    const card=document.createElement('div');
+    card.className='card';
+    const head=document.createElement('div');
+    head.className='card-head';
+    head.innerHTML=`<span style="background:${s.color};color:${s.tc};padding:2px 8px;border-radius:5px;font-size:.68rem;font-weight:700;">${idx+1}</span><div class="card-title" style="margin-left:6px;">${s.name}</div>`;
+    card.appendChild(head);
+    const body=document.createElement('div');
+    body.className='card-body';
+    const matConfig=getMatConfig(s);
+    matConfig.forEach(m=>{
+      body.appendChild(buildMatRow(m.label,s,m.key,m.options));
+    });
+    card.appendChild(body);
+    el.appendChild(card);
+  });
+}
+
+function getMatConfig(s){
+  if(s.typ==='recepcja'||s.typ==='korytarz') return [
+    {label:'Dół ścian (0–90 cm)',key:'matDol',options:['81032','31012','31063','6016']},
+    {label:'Góra ścian',key:'matGora',options:['31012','81032','3063','733']},
+    {label:'Sufit Armstrong',key:'matSufit',options:['712','905','715']},
+    {label:'Sufit obniżony',key:'matSufit2',options:['905','712','715']},
+  ];
+  if(s.typ==='przejscie') return [
+    {label:'Dół ścian (0–90 cm)',key:'matDol',options:['81032','31012','31063']},
+    {label:'Góra ścian',key:'matGora',options:['31012','81032','3063']},
+    {label:'Sufit',key:'matSufit',options:['712','715','3060','905']},
+  ];
+  if(s.typ==='salki') return [
+    {label:'Ściany — cała wysokość',key:'matSciany',options:['6016','81032','31012']},
+    {label:'Sufit',key:'matSufit',options:['715','712','3060','905']},
+    {label:'Narożniki / słupy',key:'matNaroz',options:['710','712']},
+  ];
+  if(s.typ==='zewnetrzna') return [
+    {label:'Dół ścian — wspólny',key:'matDol',options:['31063','81032','311']},
+    {label:'Góra — podstrefa A (przy salkach)',key:'matGoraA',options:['733','712','710','31012']},
+    {label:'Góra — podstrefa B (przy szatniach)',key:'matGoraB',options:['710','733','712']},
+    {label:'Sufit',key:'matSufit',options:['712','715','905']},
+  ];
+  if(s.typ==='antresola') return [
+    {label:'Strefa A — góra',key:'matAGora',options:['3063','81032','31012','733']},
+    {label:'Strefa A — dół',key:'matADol',options:['311','31063','81032']},
+    {label:'Strefa B — góra (bistro)',key:'matBGora',options:['81032','3063','733']},
+    {label:'Strefa B — dół (bistro)',key:'matBDol',options:['31063','311','81032']},
+    {label:'Ściany lustrowe',key:'matLustro',options:['710','712']},
+    {label:'Sufit biuro',key:'matSufit',options:['712','715']},
+  ];
+  // custom
+  const opts=['81032','31012','712','905','715','710','6016','3060','3063','311','31063','733'];
+  if(s.podz90!==false) return [
+    {label:'Dół ścian (0–90 cm)',key:'matDol',options:opts},
+    {label:'Góra ścian',key:'matGora',options:opts},
+    {label:'Sufit',key:'matSufit',options:opts},
+  ];
+  return [
+    {label:'Ściany — cała wysokość',key:'matSciany',options:opts},
+    {label:'Sufit',key:'matSufit',options:opts},
+  ];
+}
+
+function buildMatRow(label,s,key,options){
+  const wrap=document.createElement('div');
+  wrap.style.marginBottom='14px';
+  const lbl=document.createElement('div');
+  lbl.style.cssText='font-size:.63rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;';
+  lbl.textContent=label;
+  wrap.appendChild(lbl);
+  const grid=document.createElement('div');
+  grid.style.cssText='display:flex;flex-wrap:wrap;gap:8px;';
+  options.forEach(code=>{
+    const m=MAT[code]; if(!m) return;
+    const sel=s[key]===code;
+    const chip=document.createElement('div');
+    chip.style.cssText=`width:90px;border-radius:8px;overflow:hidden;border:2px solid ${sel?'var(--accent)':'var(--border)'};cursor:pointer;transition:all .15s;flex-shrink:0;`;
+    chip.title=m.desc||m.label;
+    chip.innerHTML=`
+      <div style="height:54px;background:${m.bg};"></div>
+      <div style="padding:5px 6px;background:${sel?'var(--accent-l)':'var(--bg3)'};border-top:1px solid ${sel?'var(--accent)':'var(--border)'};">
+        <div style="font-family:var(--mono);font-size:.62rem;font-weight:700;color:${sel?'var(--accent)':'var(--accent)'};">${code}</div>
+        <div style="font-size:.55rem;color:var(--muted);line-height:1.3;margin-top:1px;">${(m.label||'').split('—')[1]?.trim()||m.label}</div>
+      </div>`;
+    chip.onmouseenter=()=>{if(!sel) chip.style.borderColor='var(--border2)';};
+    chip.onmouseleave=()=>{if(!sel) chip.style.borderColor='var(--border)';};
+    chip.onclick=()=>{s[key]=code;renderMaterialy();};
+    grid.appendChild(chip);
+  });
+  // Custom input chip
+  const customChip=document.createElement('div');
+  customChip.style.cssText='width:90px;border-radius:8px;overflow:hidden;border:2px dashed var(--amber);cursor:text;flex-shrink:0;';
+  customChip.innerHTML=`
+    <div style="height:54px;background:repeating-linear-gradient(45deg,var(--amber-l),var(--amber-l) 4px,#fff 4px,#fff 8px);display:flex;align-items:center;justify-content:center;">
+      <span style="font-size:.7rem;color:var(--amber);font-weight:700;">własny</span>
+    </div>
+    <div style="padding:4px 6px;background:#fffbeb;">
+      <input placeholder="kod CN..." style="width:100%;border:none;background:transparent;font-family:var(--mono);font-size:.62rem;color:var(--amber);font-weight:700;outline:none;" value="${s[key]&&!MAT[s[key]]?s[key]:''}" oninput="if(this.value.trim()){const si=strefy.find(x=>x===s)||s;si['${key}']=this.value.trim();}">
+    </div>`;
+  grid.appendChild(customChip);
+  wrap.appendChild(grid);
+  // Selected material desc
+  if(s[key]&&MAT[s[key]]&&MAT[s[key]].desc){
+    const info=document.createElement('div');
+    info.style.cssText='font-size:.68rem;color:var(--muted);margin-top:5px;padding:5px 8px;background:var(--bg3);border-radius:5px;font-style:italic;';
+    info.textContent='ℹ️ '+MAT[s[key]].desc;
+    wrap.appendChild(info);
+  }
+  return wrap;
+}
+
+// ============================================================
+// CALCULATE
+// ============================================================
+function calcPas(mb,pas,nad=1.2){
+  if(!mb||mb<=0) return 0;
+  const pasy=Math.floor(2.80/pas);
+  return Math.ceil(Math.ceil(Math.ceil(mb/1.10)/pasy)*nad);
+}
+function calcGora(mb,nad=1.2){
+  if(!mb||mb<=0) return 0;
+  return Math.ceil(Math.ceil(mb/1.10)*nad);
+}
+function calcSufit(m2,nad=1.2){
+  if(!m2||m2<=0) return 0;
+  return Math.ceil(Math.ceil(m2/(1.10*2.80))*nad);
+}
+function calcLustro(mb,h,nad=1.2){
+  if(!mb||!h||mb<=0) return 0;
+  return Math.ceil(Math.ceil(mb/1.10)*Math.ceil(h/2.80)*nad);
+}
+
+// Drzwi -> odjecia i dodatkowe plyty pasa
+function processDrzwi(s){
+  const drzwi=s.drzwi||[];
+  let mbOtw=0;
+  const pasRows=[]; // {kod, m2, use}
+  const lstRows=[]; // extra listwy
+  const hSciany=s.h||0;
+
+  drzwi.forEach(d=>{
+    const szer=(+d.szer||0)/100;
+    const wys=(+d.wys||0)/100;
+    const il=+d.ilosc||1;
+    mbOtw+=szer*il;
+
+    if(hSciany>0&&wys>0&&wys<hSciany){
+      // Pas nad drzwiami — liczymy jako plyty z materialu "gora"
+      const pasH=hSciany-wys;
+      const pasM2=szer*pasH*il;
+      pasRows.push({m2:pasM2,szer,wys,il,pasH});
+      // Listwy 8405 poziome nad drzwiami (na wysokosci wys)
+      lstRows.push({typ:'8405_poziome_nad_drzwiami', szt:il, use:`listwa pozioma nad drzwiami h=${wys}m (${il}×${(szer*100).toFixed(0)}cm)`});
+      // Listwy 8405 pionowe w pasie (co 1.10m minus 2 krawedzie ktore juz sa)
+      const lstPion=Math.max(0, Math.ceil(szer/1.10)-1);
+      if(lstPion>0) lstRows.push({typ:'8405_pionowe_pas', szt:lstPion*il, use:`listwy pionowe w pasie nad ${il} drzwiami`});
+    }
+  });
+
+  return {mbOtw, pasRows, lstRows};
+}
+
+function calculate(){
+  const city=document.getElementById('city-sb').value||'Nowe miasto';
+  const rows=[]; // {kod, fmt, szt, use, group}
+  let totalPlyty=0;
+  const lstBlack=[]; // {label,szt}
+  const lstBronze=[];
+
+  function addP(kod,fmt,szt,use,grp){
+    if(!szt||szt<=0) return;
+    rows.push({kod,fmt,szt:Math.round(szt),use,grp:grp||''});
+    totalPlyty+=Math.round(szt);
+  }
+
+  strefy.filter(s=>s.active).forEach(s=>{
+    const {mbOtw,pasRows,lstRows}=processDrzwi(s);
+    const isBlack=s.typ==='recepcja'||s.typ==='korytarz'||s.typ==='przejscie';
+    const lstArr=isBlack?lstBlack:lstBronze;
+    lstRows.forEach(l=>lstArr.push({label:l.use,szt:l.szt}));
+
+    const n=s.name;
+
+    if(s.typ==='recepcja'||s.typ==='korytarz'){
+      const cokol=(s.cokol||0)/100;
+      const pas=Math.max(0.01,0.90-cokol);
+      const mbNet=Math.max(0,(s.mb||0)-mbOtw);
+      addP(s.matDol,'1100×2800',calcPas(mbNet,pas),`[${n}] dół ścian netto ${mbNet.toFixed(1)} mb`);
+      addP(s.matGora,'1100×2100',calcGora(mbNet),`[${n}] góra ścian`);
+      // Pas nad drzwiami — materiał gory
+      pasRows.forEach(p=>{
+        addP(s.matGora,'1100×2100',calcSufit(p.m2),`[${n}] pas WPC nad drzwiami (${p.il}× ${(p.szer*100).toFixed(0)}cm × ${p.pasH.toFixed(2)}m)`);
+      });
+      addP(s.matSufit,'1100×2800',calcSufit(s.sufitArm),`[${n}] sufit Armstrong`);
+      addP(s.matSufit2||'905','1100×2800',calcSufit(s.sufitObn),`[${n}] sufit obniżony`);
+      // Listwy
+      lstBlack.push({label:`[${n}] 8405 pionowe`,szt:Math.ceil((Math.ceil(mbNet/1.10)+1)*1.15)});
+      if((s.h||0)>2.80) lstBlack.push({label:`[${n}] 8405 łączenie 2,80m`,szt:Math.ceil(Math.ceil(mbNet/3.0)*1.1)});
+      if(s.cokol>0) lstBlack.push({label:`[${n}] 104-A cokoł`,szt:Math.ceil(mbNet/3.0*1.1)});
+      else lstBlack.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbNet/3.0*1.1)});
+      lstBlack.push({label:`[${n}] G96 podział 90cm`,szt:Math.ceil(mbNet/3.0*1.1)});
+      if(s.sufitArm||s.sufitObn) lstBlack.push({label:`[${n}] 8402 przy suficie`,szt:Math.ceil(mbNet/3.0*1.1)});
+    }
+    else if(s.typ==='przejscie'){
+      const mbNet=Math.max(0,(s.mb||0)-mbOtw);
+      addP(s.matDol,'1100×2800',calcPas(mbNet,0.90),`[${n}] dół ścian ${mbNet.toFixed(1)} mb`);
+      addP(s.matGora,'1100×2100',calcGora(mbNet),`[${n}] góra ścian`);
+      pasRows.forEach(p=>addP(s.matGora,'1100×2100',calcSufit(p.m2),`[${n}] pas nad drzwiami`));
+      addP(s.matSufit,'1100×2800',calcSufit(s.sufit),`[${n}] sufit`);
+      lstBlack.push({label:`[${n}] 8405 pionowe`,szt:Math.ceil((Math.ceil(mbNet/1.10)+1)*1.15)});
+      lstBlack.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbNet/3.0*1.1)});
+      lstBlack.push({label:`[${n}] G96 podział 90cm`,szt:Math.ceil(mbNet/3.0*1.1)});
+      if(s.sufit) lstBlack.push({label:`[${n}] 8402 przy suficie`,szt:Math.ceil(mbNet/3.0*1.1)});
+    }
+    else if(s.typ==='salki'){
+      const mbNet=Math.max(0,(s.mb||0)-mbOtw);
+      const fmt=s.h?`1100×${Math.ceil(s.h*100/10)*10}`:'1100×2600';
+      addP(s.matSciany||'6016',fmt,calcGora(mbNet),`[${n}] ściany cała wys. ${mbNet.toFixed(1)} mb`);
+      pasRows.forEach(p=>addP(s.matSciany||'6016',fmt,calcSufit(p.m2),`[${n}] pas nad drzwiami`));
+      addP(s.matSufit,'1100×2800',calcSufit(s.sufit),`[${n}] sufit`);
+      if(s.naroz) addP(s.matNaroz||'710','1100×2800',Math.ceil(s.naroz*2*0.55*(s.h||2.6)/3.08*1.2),`[${n}] narożniki+słupy`);
+      lstBronze.push({label:`[${n}] 8405 pionowe ściany`,szt:Math.ceil((Math.ceil(mbNet/1.10)+1)*1.15)});
+      lstBronze.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbNet/3.0*1.1)});
+      if(s.sufit){
+        lstBronze.push({label:`[${n}] 8402 przy suficie`,szt:Math.ceil(mbNet/3.0*1.1)});
+        lstBronze.push({label:`[${n}] 8405 sufit siatka`,szt:Math.ceil(((s.sufit/2.80/1.10)+(s.sufit/1.10/2.80))*1.15)});
+      }
+    }
+    else if(s.typ==='zewnetrzna'){
+      const mbNet=Math.max(0,(s.mb||0)-(s.mbOtwory||0)-mbOtw);
+      const mbB=Math.max(0,mbNet-(s.mbA||0));
+      addP(s.matDol,'1100×2800',calcPas(mbNet,0.90),`[${n}] dół ścian netto ${mbNet.toFixed(1)} mb`);
+      addP(s.matGoraA||'733','1100×2100',calcGora(s.mbA||0),`[${n}] góra A ${s.mbA||0} mb`);
+      addP(s.matGoraB||'710','1100×2100',calcGora(mbB),`[${n}] góra B ${mbB.toFixed(1)} mb`);
+      pasRows.forEach(p=>addP(s.matGoraA||'733','1100×2100',calcSufit(p.m2),`[${n}] pas nad drzwiami`));
+      addP(s.matSufit,'1100×2800',calcSufit(s.sufit),`[${n}] sufit`);
+      lstBronze.push({label:`[${n}] 8405 pionowe`,szt:Math.ceil((Math.ceil(mbNet/1.10)+1)*1.15)});
+      lstBronze.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbNet/3.0*1.1)});
+      lstBronze.push({label:`[${n}] G96 podział 90cm`,szt:Math.ceil(mbNet/3.0*1.1)});
+      if(s.sufit){
+        lstBronze.push({label:`[${n}] 8402 przy suficie`,szt:Math.ceil(mbNet/3.0*1.1)});
+        lstBronze.push({label:`[${n}] 8405 sufit siatka`,szt:Math.ceil(((s.sufit/2.80/1.10)+(s.sufit/1.10/2.80))*1.15)});
+      }
+    }
+    else if(s.typ==='antresola'){
+      addP(s.matADol,'1100×2800',calcPas(s.mbA||0,0.90),`[${n}] strefa A dół`);
+      addP(s.matAGora,'1100×2200',calcGora(s.mbA||0,1.30),`[${n}] strefa A góra (+30%)`);
+      addP(s.matBDol,'1100×2800',calcPas(s.mbB||0,0.90),`[${n}] strefa B dół`);
+      addP(s.matBGora,'1100×2200',calcGora(s.mbB||0,1.30),`[${n}] strefa B góra (+30%)`);
+      addP(s.matLustro||'710','1100×2800',calcLustro(s.mbLustro||0,s.h||3.03),`[${n}] ściany lustrowe`);
+      if(s.narozLustro) addP('710','1100×2800',Math.ceil(s.narozLustro*2*0.55*(s.h||3.03)/3.08*1.2),`[${n}] narożniki lustrowe`);
+      addP(s.matSufit,'1100×2800',calcSufit(s.sufit),`[${n}] sufit biuro`);
+      const mbTotal=(s.mbA||0)+(s.mbB||0);
+      lstBronze.push({label:`[${n}] 8405 pionowe`,szt:Math.ceil((Math.ceil(mbTotal/1.10)+1)*1.15)});
+      if((s.h||0)>2.80) lstBronze.push({label:`[${n}] 8405 łączenie 2,80m`,szt:Math.ceil(Math.ceil(mbTotal/3.0)*1.1)});
+      lstBronze.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbTotal/3.0*1.1)});
+      lstBronze.push({label:`[${n}] G96 podział 90cm`,szt:Math.ceil(mbTotal/3.0*1.1)});
+      if(s.sufit) lstBronze.push({label:`[${n}] 8402 przy suficie biura`,szt:Math.ceil(((s.mbLustro||0)+(s.mbA||0))/3.0*1.1)});
+    }
+    else {
+      // CUSTOM
+      const mbNet=Math.max(0,(s.mb||0)-mbOtw);
+      if(s.podz90!==false){
+        const cokol=(s.cokol||0)/100;
+        const pas=Math.max(0.01,0.90-cokol);
+        addP(s.matDol||'81032','1100×2800',calcPas(mbNet,pas),`[${n}] dół ścian`);
+        addP(s.matGora||'31012','1100×2100',calcGora(mbNet),`[${n}] góra ścian`);
+        pasRows.forEach(p=>addP(s.matGora||'31012','1100×2100',calcSufit(p.m2),`[${n}] pas nad drzwiami`));
+      } else {
+        const fmt=s.h?`1100×${Math.ceil(s.h*100/10)*10}`:'1100×2800';
+        addP(s.matSciany||s.matDol||'81032',fmt,calcGora(mbNet),`[${n}] ściany cała wys.`);
+        pasRows.forEach(p=>addP(s.matSciany||s.matDol||'81032',fmt,calcSufit(p.m2),`[${n}] pas nad drzwiami`));
+      }
+      addP(s.matSufit||'712','1100×2800',calcSufit(s.sufit),`[${n}] sufit`);
+      lstArr.push({label:`[${n}] 8405 pionowe`,szt:Math.ceil((Math.ceil(mbNet/1.10)+1)*1.15)});
+      lstArr.push({label:`[${n}] G96 podłoga`,szt:Math.ceil(mbNet/3.0*1.1)});
+    }
+  });
+
+  // GROUP by kod+fmt
+  const grp={};
+  rows.forEach(r=>{
+    const k=r.kod+'|'+r.fmt;
+    if(!grp[k]) grp[k]={kod:r.kod,fmt:r.fmt,szt:0,uses:[]};
+    grp[k].szt+=r.szt;
+    grp[k].uses.push(r.use);
+  });
+
+  let plytHTML='';
+  let lp=1;
+  Object.values(grp).sort((a,b)=>b.szt-a.szt).forEach(r=>{
+    const m=MAT[r.kod];
+    const sw=m?`<span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${m.bg};margin-right:5px;border:1px solid rgba(0,0,0,.1);vertical-align:middle;"></span>`:'';
+    plytHTML+=`<tr style="${lp%2===0?'background:var(--bg3);':''}">
+      <td style="font-family:var(--mono);font-size:.7rem;">${lp++}</td>
+      <td class="code">${sw}${r.kod}</td>
+      <td style="font-family:var(--mono);font-size:.75rem;color:var(--muted);">${r.fmt}</td>
+      <td style="font-size:.7rem;color:var(--muted);">${r.uses.join(' · ')}</td>
+      <td class="r">${r.szt}</td>
+    </tr>`;
+  });
+  plytHTML+=`<tr class="total"><td colspan="4">ŁĄCZNIE PŁYTY WPC — ${city}</td><td class="r">${totalPlyty}</td></tr>`;
+
+  // Listwy
+  const totalBlack=lstBlack.reduce((a,l)=>a+l.szt,0);
+  const totalBronze=lstBronze.reduce((a,l)=>a+l.szt,0);
+  let lstHTML='';
+  lstHTML+=`<tr class="section"><td colspan="3">Profile BLACK — strefy z Black (recepcja, korytarz, przejście)</td></tr>`;
+  lstBlack.forEach(l=>{ lstHTML+=`<tr><td style="font-size:.72rem;">${l.label}</td><td class="r">${l.szt} szt.</td><td class="r" style="color:var(--muted);">${l.szt*3} mb</td></tr>`; });
+  lstHTML+=`<tr class="total"><td>ŁĄCZNIE BLACK</td><td class="r">${totalBlack} szt.</td><td class="r">${totalBlack*3} mb</td></tr>`;
+  lstHTML+=`<tr class="section"><td colspan="3">Profile BRONZE — strefy z Bronze (salki, zewnętrzna, antresola)</td></tr>`;
+  lstBronze.forEach(l=>{ lstHTML+=`<tr><td style="font-size:.72rem;">${l.label}</td><td class="r">${l.szt} szt.</td><td class="r" style="color:var(--muted);">${l.szt*3} mb</td></tr>`; });
+  lstHTML+=`<tr class="total"><td>ŁĄCZNIE BRONZE</td><td class="r">${totalBronze} szt.</td><td class="r">${totalBronze*3} mb</td></tr>`;
+
+  const diff=totalPlyty-527;
+  const dc=diff>0?'var(--red)':diff<0?'var(--accent)':'var(--muted)';
+
+  document.getElementById('wynik-content').innerHTML=`
+    <div class="cmp-grid">
+      <div class="cmp-card waw"><div class="cc-lbl">Warszawa 2026</div><div class="cc-val" style="color:var(--blue);">527 płyt</div></div>
+      <div class="cmp-card new"><div class="cc-lbl">${city}</div><div class="cc-val" style="color:var(--accent);">${totalPlyty} płyt</div></div>
+      <div class="cmp-card"><div class="cc-lbl">Różnica vs WAW</div><div class="cc-val" style="color:${dc};">${diff>0?'+':''}${diff}</div></div>
+    </div>
+    <div class="sec-title">Płyty WPC</div>
+    <div class="table-wrap"><table class="rtable">
+      <thead><tr><th>Lp.</th><th>Kod</th><th>Format mm</th><th>Zastosowanie</th><th class="r">Szt.</th></tr></thead>
+      <tbody>${plytHTML}</tbody>
+    </table></div>
+    <div class="sec-title">Profile aluminiowe</div>
+    <div class="table-wrap"><table class="rtable">
+      <thead><tr><th>Zastosowanie</th><th class="r">Szt.</th><th class="r">Mb</th></tr></thead>
+      <tbody>${lstHTML}</tbody>
+    </table></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="window.print()">🖨️ Drukuj / PDF</button>
+      <button class="btn btn-secondary" onclick="showPage('strefy',document.querySelectorAll('.nav-item')[0])">← Wróć do edycji</button>
+    </div>`;
+}
+
+// INIT
+renderStrefy();
+renderMaterialy();
+renderLegenda();
+
+function renderLegenda(){
+  const el=document.getElementById('profile-legenda');
+  if(!el) return;
+  el.style.cssText='display:grid;grid-template-columns:1fr 1fr;gap:12px;';
+  PROFILE_LEGENDA.forEach(p=>{
+    const card=document.createElement('div');
+    card.style.cssText='display:flex;gap:10px;padding:10px;background:var(--bg3);border-radius:8px;';
+    card.innerHTML=`
+      <div style="width:36px;height:36px;border-radius:7px;background:${p.color};flex-shrink:0;display:flex;align-items:center;justify-content:center;">
+        <span style="font-family:var(--mono);font-size:.58rem;color:#fff;font-weight:700;">${p.kod}</span>
+      </div>
+      <div>
+        <div style="font-size:.78rem;font-weight:700;margin-bottom:3px;">${p.label}</div>
+        <div style="font-size:.7rem;color:var(--muted);line-height:1.5;">${p.desc}</div>
+      </div>`;
+    el.appendChild(card);
+  });
+}
+</script>
+</body>
+</html>
