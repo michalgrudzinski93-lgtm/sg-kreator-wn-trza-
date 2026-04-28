@@ -845,9 +845,53 @@ function calculate(){
       <tbody>${lstHTML}</tbody>
     </table></div>
     <div class="btn-row">
-      <button class="btn btn-primary" onclick="window.print()">🖨️ Drukuj / PDF</button>
+      <button class="btn btn-primary" onclick="pobierzPDF()">⬇️ Pobierz PDF</button>
       <button class="btn btn-secondary" onclick="showPage('strefy',document.querySelectorAll('.nav-item')[0])">← Wróć do edycji</button>
     </div>`;
+}
+
+// PDF
+function pobierzPDF(){
+  const city = document.getElementById('city-sb').value || 'nowy-obiekt';
+  const filename = 'SG_' + city.replace(/\s+/g,'-') + '_zestawienie.pdf';
+  const style = `
+    <style>
+      body{font-family:Arial,sans-serif;font-size:11px;color:#1a1917;margin:20px;}
+      h1{font-size:16px;margin-bottom:4px;}
+      .sub{font-size:9px;color:#7a776f;margin-bottom:16px;}
+      .cmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+      .cmp-card{border:1px solid #e0deda;border-radius:6px;padding:8px 10px;}
+      .cc-lbl{font-size:8px;color:#7a776f;margin-bottom:2px;}
+      .cc-val{font-size:14px;font-weight:700;}
+      table{width:100%;border-collapse:collapse;margin-bottom:14px;}
+      th{text-align:left;padding:5px 8px;font-size:8px;text-transform:uppercase;color:#7a776f;background:#f5f4f0;border-bottom:1px solid #e0deda;}
+      th.r{text-align:right;}
+      td{padding:5px 8px;border-bottom:1px solid #e0deda;font-size:10px;}
+      td.r{text-align:right;font-weight:700;color:#1a6b3c;}
+      td.code{font-weight:700;color:#1a6b3c;font-family:monospace;}
+      tr.total td{background:#e8f4ed;font-weight:700;color:#1a6b3c;}
+      tr.section td{background:#f5f4f0;font-size:8px;font-weight:700;text-transform:uppercase;color:#7a776f;}
+      .sec-title{font-size:9px;font-weight:700;text-transform:uppercase;color:#7a776f;margin:12px 0 6px;padding-bottom:4px;border-bottom:1px solid #e0deda;}
+    </style>`;
+  const content = document.getElementById('wynik-content').innerHTML;
+  const city_name = document.getElementById('city-sb').value || 'Nowy obiekt';
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${filename}</title>${style}</head><body>
+    <h1>Zestawienie materiałów — Stacja Grawitacja ${city_name}</h1>
+    <p class="sub">Wygenerowano: ${new Date().toLocaleDateString('pl-PL')} · BAIJAX WPC · na bazie Warszawa 2026</p>
+    ${content}
+    </body></html>`;
+  const blob = new Blob([html], {type:'text/html'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename.replace('.pdf','.html');
+  a.click();
+  URL.revokeObjectURL(url);
+  // Otworz w nowej karcie do wydruku jako PDF
+  const w = window.open('','_blank');
+  w.document.write(html);
+  w.document.close();
+  setTimeout(()=>w.print(),800);
 }
 
 // INIT
